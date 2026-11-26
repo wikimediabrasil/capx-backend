@@ -9,6 +9,7 @@ from .models import Campaign
 class CampaignAdmin(admin.ModelAdmin):
     list_display = (
         "metabase_qid",
+        "campaign_label",
         "min_start_date",
         "max_end_date",
         "org_qids",
@@ -21,6 +22,15 @@ class CampaignAdmin(admin.ModelAdmin):
     search_fields = ("metabase_qid",)
     ordering = ("metabase_qid",)
     filter_horizontal = ("skills",)
+
+    class Media:
+        js = ("campaigns/js/campaign-labels.js",)
+
+    def campaign_label(self, obj):
+        """JS will replace with label from Metabase."""
+        return obj.metabase_qid
+
+    campaign_label.short_description = "Campaign"
 
     def skills_count(self, obj):
         return obj.skills.count()
