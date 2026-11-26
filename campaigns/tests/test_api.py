@@ -61,6 +61,7 @@ class CampaignAPITestCase(TestCase):
         self.assertIsInstance(response.data["location_qids"], list)
         self.assertIsInstance(response.data["language_qids"], list)
         self.assertIsInstance(response.data["skill_wikidata_qids"], list)
+        self.assertIn("image", response.data)
 
     def test_filter_by_metabase_qid(self):
         """Test filtering campaigns by metabase_qid."""

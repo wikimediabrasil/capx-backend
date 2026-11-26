@@ -4,8 +4,8 @@ import requests
 from django.core.management.base import BaseCommand, CommandError
 
 from campaigns.models import Campaign
-from skills.models import Skill
 from CapX.useragent import get_user_agent
+from skills.models import Skill
 
 METABASE_SPARQL_ENDPOINT = "https://metabase.wikibase.cloud/query/sparql"
 
@@ -16,6 +16,7 @@ PREFIX wb: <https://metabase.wikibase.cloud/entity/>
 SELECT ?qid
        (MIN(?startDate) AS ?minStartDate)
        (MAX(?endDate) AS ?maxEndDate)
+       (SAMPLE(?images) AS ?image)
        (GROUP_CONCAT(DISTINCT STRAFTER(STR(?org), STR(wb:)); SEPARATOR="|") AS ?orgQids)
        (GROUP_CONCAT(DISTINCT STRAFTER(STR(?location), STR(wb:)); SEPARATOR="|") AS ?locationQids)
        (GROUP_CONCAT(DISTINCT STRAFTER(STR(?language), STR(wb:)); SEPARATOR="|") AS ?languageQids)
@@ -30,6 +31,10 @@ WHERE {
     OPTIONAL { ?item wbt:P23 ?pointInTime. }
     BIND(COALESCE(?startDate, ?pointInTime) AS ?startDate)
     BIND(COALESCE(?endDate, ?pointInTime) AS ?endDate)
+    # image
+    OPTIONAL { ?item wbt:P26 ?imageP26. }
+    OPTIONAL { ?item wbt:P125 ?imageLogo. }
+    BIND(COALESCE(?imageLogo, ?imageP26) AS ?images)
     # info
     OPTIONAL { ?item wbt:P14 ?org. }
     OPTIONAL { ?item wbt:P27 ?location. }
@@ -86,6 +91,7 @@ class Command(BaseCommand):
                 "org_qids": campaign_data["orgQids"],
                 "location_qids": campaign_data["locationQids"],
                 "language_qids": campaign_data["languageQids"],
+                "image": campaign_data["image"],
                 "skill_wikidata_qids": skill_wikidata_qids,
             }
 
@@ -164,6 +170,7 @@ class Command(BaseCommand):
 
             min_start_date = binding.get("minStartDate", {}).get("value", "")
             max_end_date = binding.get("maxEndDate", {}).get("value", "")
+            image = binding.get("image", {}).get("value", "")
             org_qids = binding.get("orgQids", {}).get("value", "")
             location_qids = binding.get("locationQids", {}).get("value", "")
             language_qids = binding.get("languageQids", {}).get("value", "")
@@ -187,6 +194,7 @@ class Command(BaseCommand):
                     "qid": qid,
                     "min_start_date": min_start_date,
                     "max_end_date": max_end_date,
+                    "image": image,
                     "orgQids": org_qids,
                     "locationQids": location_qids,
                     "languageQids": language_qids,

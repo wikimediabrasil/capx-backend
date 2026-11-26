@@ -22,6 +22,7 @@ class CampaignSerializer(serializers.ModelSerializer):
             "location_qids",
             "language_qids",
             "skill_wikidata_qids",
+            "image",
             "created_at",
             "updated_at",
         )

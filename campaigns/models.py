@@ -47,6 +47,12 @@ class Campaign(models.Model):
         default="",
         help_text="Pipe-separated list of language QIDs from Metabase.",
     )
+    image = models.TextField(
+        "Image URL",
+        blank=True,
+        default="",
+        help_text="Image URL from Metabase (P26 or P125).",
+    )
     skill_wikidata_qids = models.TextField(
         "Skill Wikidata QIDs",
         blank=True,
